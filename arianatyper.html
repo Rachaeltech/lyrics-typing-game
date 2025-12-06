@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lip-Sync Typer: Pop Star Edition</title>
+    <style>
+        /* --- CSS Styles for the Concert Vibe --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a0033; /* Dark Purple Stage Background */
+            color: #ffffff;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 800px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5); /* Semi-transparent overlay for text */
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(255, 0, 255, 0.8); /* Pink/Purple Glow */
+            margin-top: 50px;
+            position: relative;
+        }
+
+        /* Pop Star Graphic/Stage */
+        #singer-graphic {
+            font-size: 150px;
+            line-height: 1;
+            margin: 20px auto;
+            color: #ffccff; /* Light Pink/Pop Color */
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+        }
+
+        /* Score and Timer Display */
+        #stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        #score-display, #timer-display {
+            padding: 10px 20px;
+            border: 3px solid #66ffff;
+            border-radius: 10px;
+            background: rgba(0, 50, 50, 0.7);
+        }
+
+        /* Lyric Display */
+        #lyric-display {
+            font-size: 2em;
+            height: 1.5em;
+            margin: 20px 0;
+            padding: 10px;
+            min-height: 50px;
+            font-weight: 900;
+            color: #ccffff;
+            text-shadow: 0 0 8px #ffffff;
+        }
+
+        /* Input Box */
+        #lyric-input {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.2em;
+            text-align: center;
+            border: 5px solid #ff66b2;
+            border-radius: 25px;
+            background: #2a004a;
+            color: #ffffff;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #lyric-input:focus {
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px #ff00ff;
+        }
+
+        /* Start Button */
+        #start-button {
+            padding: 15px 30px;
+            font-size: 1.5em;
+            cursor: pointer;
+            background-color: #ff66b2;
+            color: #1a0033;
+            border: none;
+            border-radius: 30px;
+            margin-top: 30px;
+            font-weight: bold;
+            box-shadow: 0 5px #c33e85;
+            transition: all 0.1s;
+        }
+
+        #start-button:active {
+            box-shadow: 0 2px #c33e85;
+            transform: translateY(3px);
+        }
+
+        /* Game Over Screen */
+        #game-over-message {
+            font-size: 2.5em;
+            color: #ff33ff;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>Pop-Star Lip-Sync Typer! 💖</h1>
+
+        <div id="singer-graphic">✨🎤✨</div>
+
+        <div id="stats">
+            <div id="score-display">Score: 0</div>
+            <div id="timer-display">Time: 5.0s</div>
+        </div>
+        
+        <div id="lyric-display">Press Start to Begin!</div>
+
+        <input type="text" id="lyric-input" placeholder="Type the lyric here..." disabled>
+
+        <button id="start-button">Start Concert!</button>
+
+        <div id="game-over-message"></div>
+    </div>
+
+    <script>
+        // --- JavaScript Game Logic ---
+
+        // 1. Game Data
+        const lyrics = [
+            "Thank u, next",
+            "I'm so successful",
+            "Boy, I'm a mess",
+            "Yeah, I'm breakin' up with my sound",
+            "One last time",
+            "Got that yummy, yummy",
+            "I'm in my bag, but I'm in his too",
+            "Seven rings on my hand",
+            "You got me in the palm of your hand",
+            "God is a woman"
+        ];
+        
+        let score = 0;
+        let currentLyricIndex = 0;
+        let timer = null;
+        let timeLeft = 5.0;
+        const TIME_PER_LYRIC = 5.0;
+        let gameActive = false;
+
+        // 2. DOM Elements
+        const lyricDisplay = document.getElementById('lyric-display');
+        const lyricInput = document.getElementById('lyric-input');
+        const scoreDisplay = document.getElementById('score-display');
+        const timerDisplay = document.getElementById('timer-display');
+        const startButton = document.getElementById('start-button');
+        const gameOverMessage = document.getElementById('game-over-message');
+
+        // 3. Helper Functions
+
+        function loadNextLyric() {
+            if (currentLyricIndex >= lyrics.length) {
+                endGame("You nailed the entire set list! 👑 PERFECT SCORE!");
+                return;
+            }
+
+            lyricDisplay.textContent = lyrics[currentLyricIndex];
+            
+            lyricInput.value = '';
+            lyricInput.focus();
+
+            clearInterval(timer);
+            timeLeft = TIME_PER_LYRIC;
+            updateTimerDisplay();
+            timer = setInterval(tick, 100);
+        }
+
+        function tick() {
+            if (!gameActive) {
+                clearInterval(timer);
+                return;
+            }
+
+            timeLeft -= 0.1;
+            updateTimerDisplay();
+
+            if (timeLeft <= 0) {
+                endGame("Time's Up! The concert is over. 😭");
+            }
+        }
+
+        function updateTimerDisplay() {
+            timerDisplay.textContent = `Time: ${timeLeft.toFixed(1)}s`;
+            if (timeLeft < 2.0) {
+                timerDisplay.style.borderColor = 'red';
+            } else {
+                timerDisplay.style.borderColor = '#66ffff';
+            }
+        }
+
+        function checkInput() {
+            const currentLyric = lyrics[currentLyricIndex];
+            const typedText = lyricInput.value;
+
+            if (typedText.toLowerCase() === currentLyric.toLowerCase()) {
+                score += 10;
+                scoreDisplay.textContent = `Score: ${score}`;
+                currentLyricIndex++;
+                loadNextLyric();
+            }
+        }
+
+        function startGame() {
+            score = 0;
+            currentLyricIndex = 0;
+            gameActive = true;
+            gameOverMessage.textContent = '';
+
+            scoreDisplay.textContent = `Score: 0`;
+            startButton.style.display = 'none';
+            lyricInput.disabled = false;
+            
+            loadNextLyric();
+        }
+
+        function endGame(message) {
+            gameActive = false;
+            clearInterval(timer);
+            lyricInput.disabled = true;
+            lyricInput.placeholder = "Game Over!";
+
+            gameOverMessage.textContent = `${message} Final Score: ${score}`;
+            startButton.textContent = "Play Again?";
+            startButton.style.display = 'block';
+            lyricDisplay.textContent = 'Curtain Call!';
+        }
+
+        startButton.addEventListener('click', startGame);
+        lyricInput.addEventListener('input', checkInput);
+
+        updateTimerDisplay();
+        lyricInput.disabled = true;
+    </script>
+</body>
+</html>
